@@ -2,8 +2,8 @@
   "expo": {
     "name": "Chazarah Tracker",
     "slug": "Chazarah Tracker",
-    "version": "1.0.5",
-    "orientation": "portrait",
+    "version": "1.0.6",
+    "orientation": "default",
     "icon": "./assets/images/Chazarah_Tracker_Logo_Simple.png",
     "scheme": "chazarahtracker",
     "userInterfaceStyle": "light",
@@ -21,13 +21,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.zacg1234.chazarahtracker",
-      "statusBar": {
-        "backgroundColor": "#ffffff",
-        "barStyle": "dark-content",
-        "translucent": false,
-        "hidden": false
-      }
+      "package": "com.zacg1234.chazarahtracker"
     },
     "web": {
       "output": "static",

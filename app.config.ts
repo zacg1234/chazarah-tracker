@@ -26,13 +26,6 @@ export default ({ config }: { config: ExpoConfig }) => ({
     },
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
-    statusBar: {
-      // Ensure native default matches our in-app default
-      backgroundColor: '#ffffff',
-      barStyle: 'dark-content',
-      translucent: false,
-      hidden: false,
-    },
   },
   web: {
     ...(config.web || {}),
@@ -53,6 +46,17 @@ export default ({ config }: { config: ExpoConfig }) => ({
     'expo-web-browser',
     '@bacons/apple-targets',
     './plugins/withStopwatchIntent',
+    [
+      'expo-build-properties',
+      {
+        android: {
+          // Play wants release builds shrunk and obfuscated (DEX optimization)
+          enableMinifyInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          extraProguardRules: '-keep class expo.modules.stopwatchnotification.** { *; }',
+        },
+      },
+    ],
     [
       'expo-splash-screen',
       {

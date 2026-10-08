@@ -6,9 +6,10 @@ import ResetPassword from './reset-password';
 import { colors } from '@/constants/theme';
 import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { Appearance, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Appearance, Dimensions, View } from 'react-native';
 import 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -59,6 +60,13 @@ export default function RootLayout() {
     Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold,
     AlarmClock: require('../assets/fonts/AlarmClock.ttf'),
   });
+  // Phones stay portrait; tablets and foldables (shortest side >= 600dp) are left free to rotate and resize,
+  // which Android 16 requires of apps on large screens
+  useEffect(() => {
+    const { width, height } = Dimensions.get('window');
+    if (Math.min(width, height) < 600) ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => { });
+  }, []);
+
   if (!fontsLoaded && !fontError) return null; // brief: the splash screen stays up
 
   return (
@@ -67,7 +75,7 @@ export default function RootLayout() {
         <FamilyProvider>
           <ThemeProvider value={LightTheme}>
             <View style={{ flex: 1, backgroundColor: colors.bg }}>
-              <StatusBar style="dark" backgroundColor="#ffffff" translucent={false} />
+              <StatusBar style="dark" />
               <RootNavigator />
               <DialogHost />
             </View>
