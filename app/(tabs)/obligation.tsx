@@ -2,9 +2,11 @@ import { colors, radii, softShadow, space } from '@/constants/theme';
 import { formatDateMDY } from '@/utils/dateutil';
 import { getObligationData, getUserQuarters, type ObligationData } from '@/utils/obligationutil';
 import { useFocusEffect } from '@react-navigation/native';
-import React, { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import ObligationHero from '@/components/ObligationHero';
 import { Text } from '@/components/Text';
+import { getObligationCard, setObligationCard } from '@/utils/prefs';
 import { SessionsContext, UserContext, YearContext } from './_layout';
 
 export default function ObligationScreen() {
@@ -15,6 +17,8 @@ export default function ObligationScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const loadedFor = useRef('');
+  const [cardIndex, setCardIndex] = useState<number | null>(null); // saved top-card preference, null until read
+  useEffect(() => { getObligationCard().then(setCardIndex); }, []);
   const [reloadTick, setReloadTick] = useState(0); // pull-to-refresh also refetches payments
 
   // Obligation and payments are refetched on focus (payments can change elsewhere), but not when only the
@@ -49,10 +53,6 @@ export default function ObligationScreen() {
   // Current quarter = the last one that has started
   const started = quarters.filter((q) => q.IsActive);
   const current = started[started.length - 1];
-  const owedNow = current ? Math.ceil(current.MinutesOwed - current.MinutesChazered) : 0;
-  const caughtUp = owedNow <= 0;
-  const ahead = Math.max(-owedNow, 0); // surplus minutes beyond what's owed so far
-  const tone = caughtUp ? colors.good : colors.bad;
 
   return (
     <ScrollView
@@ -68,14 +68,14 @@ export default function ObligationScreen() {
         </View>
       ) : (
         <>
-          <View style={[styles.hero, { backgroundColor: caughtUp ? colors.goodSoft : colors.badSoft }]}>
-            <Text style={[styles.heroLabel, { color: tone }]}>{ahead > 0 ? 'Minutes ahead' : 'Minutes owed'} (current quarter)</Text>
-            <Text style={[styles.heroValue, { color: tone }]}>{ahead > 0 ? ahead : Math.max(owedNow, 0)}</Text>
-            <Text style={[styles.heroNote, { color: tone }]}>{!caughtUp ? 'Keep going!' : ahead > 0 ? 'You’re ahead of your obligation 🎉' : 'You’re all caught up 🎉'}</Text>
-            <View style={styles.weeklyPill}>
-              <Text style={styles.weeklyText}>Your weekly obligation: <Text style={styles.weeklyValue}>{current?.ObligationPerWeek ?? quarters[0]?.ObligationPerWeek ?? 0} min</Text></Text>
-            </View>
-          </View>
+          {cardIndex !== null && (
+            <ObligationHero
+              current={current}
+              weekly={current?.ObligationPerWeek ?? quarters[0]?.ObligationPerWeek ?? 0}
+              initialIndex={cardIndex}
+              onIndexChange={(i) => { setCardIndex(i); setObligationCard(i); }}
+            />
+          )}
 
           {started.map((q) => {
             const pct = q.MinutesOwed > 0 ? Math.min(100, (q.MinutesChazered / q.MinutesOwed) * 100) : 100;
@@ -119,13 +119,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   content: { padding: space.lg, gap: space.lg },
   empty: { textAlign: 'center', color: colors.muted, fontSize: 16, padding: space.xl },
-  hero: { alignItems: 'center', borderRadius: radii.lg, paddingVertical: space.xl, paddingHorizontal: space.lg },
-  heroLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center', letterSpacing: 0.3, textTransform: 'uppercase' },
-  heroValue: { fontSize: 64, fontWeight: '800', marginTop: space.xs, letterSpacing: -1 },
-  heroNote: { fontSize: 15, fontWeight: '500', marginBottom: space.xs },
-  weeklyPill: { marginTop: space.md, backgroundColor: 'rgba(255,255,255,0.75)', borderRadius: radii.pill, paddingVertical: 7, paddingHorizontal: 16 },
-  weeklyText: { fontSize: 14, color: colors.muted },
-  weeklyValue: { fontWeight: '700', color: colors.ink },
   card: { backgroundColor: colors.card, borderRadius: radii.lg, padding: space.lg + 4, ...softShadow },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space.md },
   quarterTitle: { fontSize: 20, fontWeight: '700', color: colors.ink },

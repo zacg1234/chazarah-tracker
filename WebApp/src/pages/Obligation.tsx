@@ -1,4 +1,5 @@
 import { useIsMobile, useQuarters } from '@/hooks';
+import ObligationHero from '@/components/ObligationHero';
 import { formatDateMDY } from '@/utils/dateutil';
 
 export default function Obligation() {
@@ -15,16 +16,11 @@ export default function Obligation() {
     );
   }
 
-  const ok = owedNow <= 0;
   return (
     <>
       {!isMobile && <h1 className="page-title">Obligation</h1>}
       <div className="stats">
-        <div className={`stat big ${ok ? 'good' : 'bad'}`}>
-          <span className="stat-label">{ok && owedNow < 0 ? 'Minutes ahead' : 'Minutes owed'} (current quarter)</span>
-          <span className="stat-value">{ok ? Math.max(-owedNow, 0) : owedNow}</span>
-          <span className="stat-note">{!ok ? 'Keep going!' : owedNow < 0 ? 'You’re ahead of your obligation 🎉' : 'You’re all caught up 🎉'}</span>
-        </div>
+        <ObligationHero current={current} owedNow={owedNow} />
         <div className="stat">
           <span className="stat-label">Weekly obligation</span>
           <span className="stat-value">{current ? current.ObligationPerWeek : 0}<small> min</small></span>

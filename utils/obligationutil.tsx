@@ -45,6 +45,7 @@ export function getUserQuarterTurnOut(
     const [quarterStart, quarterEnd, quarterIndex] = quarter;
     const startDate = quarterStart.slice(0, 10);
     const endDate = quarterEnd.slice(0, 10);
+    const fullQuarterOwed = obligation.ObligationPerWeek * getWeeksBetween(startDate, endDate);
 
     // Future quarter: today is before quarter start
     if (todayStr < startDate) {
@@ -55,6 +56,7 @@ export function getUserQuarterTurnOut(
             IsActive: false,
             ObligationPerWeek: obligation.ObligationPerWeek,
             MinutesOwed: 0,
+            MinutesOwedFullQuarter: fullQuarterOwed,
             MinutesChazered: 0,
             AmountPaid: 0,
             FinalAmountOwed: 0
@@ -91,9 +93,23 @@ export function getUserQuarterTurnOut(
         IsActive: true,
         ObligationPerWeek: obligation.ObligationPerWeek,
         MinutesOwed: minutesOwed,
+        MinutesOwedFullQuarter: fullQuarterOwed,
         MinutesChazered: minutesChazered,
         AmountPaid: amountPaid,
         FinalAmountOwed: finalAmountOwed
+    };
+}
+
+// "Chip away" view: the whole quarter's obligation, less what has been chazered so far (sessions only)
+export function getQuarterCountdown(q: QuarterTurnOut) {
+    const total = Math.ceil(q.MinutesOwedFullQuarter);
+    const done = Math.floor(q.MinutesChazered);
+    return {
+        total,
+        done,
+        left: Math.max(total - done, 0),
+        extra: Math.max(done - total, 0),
+        ended: toDateString(new Date()) > q.QuarterEnd.slice(0, 10),
     };
 }
 
