@@ -21,6 +21,7 @@ export default ({ config }: { config: ExpoConfig }) => ({
   android: {
     ...(config.android || {}),
     package: 'com.zacg1234.chazarahtracker',
+    googleServicesFile: './google-services.json', // Firebase, needed for Android push notifications
     adaptiveIcon: {
       foregroundImage: './assets/images/Chazarah_Tracker_Logo_Simple.png'
     },
@@ -44,6 +45,13 @@ export default ({ config }: { config: ExpoConfig }) => ({
   plugins: [
     'expo-router',
     'expo-web-browser',
+    './plugins/withNotificationIcon', // listed before expo-notifications on purpose: plugins edit the manifest in reverse order, and this one has to run last
+    [
+      'expo-notifications',
+      {
+        color: '#D32F2F', // red accent for the icon badge and app name on Android (the icon: plugins/withNotificationIcon.js)
+      },
+    ],
     '@bacons/apple-targets',
     './plugins/withStopwatchIntent',
     [

@@ -1,8 +1,10 @@
 import { supabase } from '../services/supabaseClient';
 import { deleteSubAccount, getFamilyProfiles } from './profileutil';
+import { unregisterPushToken } from './pushToken';
 
   // 🔹 Logout handler
 export async function handleLogout() {
+    await unregisterPushToken(); // needs the session, so before signing out
     await supabase.auth.signOut();
 }
 

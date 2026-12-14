@@ -6,6 +6,7 @@ import { colors, fontFamilies } from '@/constants/theme';
 import { useAuth } from '@/providers/AuthProvider';
 import { useFamily } from '@/providers/FamilyProvider';
 import { useOfflineSync } from '@/utils/useOfflineSync';
+import { usePushRegistration } from '@/utils/usePushRegistration';
 import { getSessionsByUserAndYear } from '@/utils/sessionutil';
 import { fetchYears, getCurrentYear } from '@/utils/yearutils';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,6 +72,7 @@ export default function TabsLayout() {
   }, [refreshSessions]);
 
   useOfflineSync(authUser?.id, refreshSessions);
+  usePushRegistration(authUser?.id);
 
   const sessionsCtxValue = useMemo(() => ({ sessions, refreshSessions }), [sessions, refreshSessions]);
 
