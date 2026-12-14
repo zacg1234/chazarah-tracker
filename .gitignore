@@ -55,3 +55,9 @@ modules/*/android/.cxx/
 
 # Firebase client config (holds a Google API key); EAS gets it from the GOOGLE_SERVICES_JSON file variable
 google-services.json
+
+# Gradle caches (VS Code's Gradle/Java extensions create these when they scan the project)
+.gradle/
+
+# personal notes
+Notes&Ideas.rtf
