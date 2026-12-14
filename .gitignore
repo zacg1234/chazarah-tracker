@@ -52,3 +52,6 @@ claude.md
 # Local native module build output
 modules/*/android/build/
 modules/*/android/.cxx/
+
+# Firebase client config (holds a Google API key); EAS gets it from the GOOGLE_SERVICES_JSON file variable
+google-services.json

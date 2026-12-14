@@ -21,7 +21,9 @@ export default ({ config }: { config: ExpoConfig }) => ({
   android: {
     ...(config.android || {}),
     package: 'com.zacg1234.chazarahtracker',
-    googleServicesFile: './google-services.json', // Firebase, needed for Android push notifications
+    // Firebase, needed for Android push notifications. EAS builds get the file from the GOOGLE_SERVICES_JSON file variable
+    // (it holds an API key, so it is not committed); local runs use the git-ignored copy in the project root.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     adaptiveIcon: {
       foregroundImage: './assets/images/Chazarah_Tracker_Logo_Simple.png'
     },
